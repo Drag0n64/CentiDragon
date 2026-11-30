@@ -1,0 +1,170 @@
+# Building CentiDragon v1.0
+
+Everything builds on Linux. The steps below were run on Ubuntu 24.04 (x86-64) from a fresh
+`git clone --recursive` of this repository; see "What was checked" at the end.
+
+You get:
+
+| Output | From | Goes to |
+|---|---|---|
+| `centipede32z.uf2` | `tfr9/v5` | the Centipede 32Z (BOOTSEL copy, or Tether) |
+| `tether.win-amd64.exe` | `tfr9/v5/host` | the Windows PC that installs the menu |
+| NitrOS-9 disks | `nitros9`, `tfr9/v5/scripts` | the menu's `dragon` folder |
+| the menu's `dragon` folder | `tfr9/v5/scripts/make-dragon-menu.sh` | the Centipede's flash (Tether mode 9071) |
+| `kernelrpi.img` | `RGBtoHDMI/src` | the RGBtoHDMI's SD card |
+
+## 1. The sources
+
+```
+git clone --recursive https://github.com/Drag0n64/CentiDragon.git
+cd CentiDragon
+export CD=$PWD
+```
+
+The three submodules are at the commits tagged `centidragon-v1.0` in each fork.
+
+## 2. Tools
+
+**Ubuntu packages:**
+
+```
+sudo apt install git make cmake gcc g++ python3 rsync golang \
+                 gcc-arm-none-eabi libnewlib-arm-none-eabi
+```
+
+- `gcc-arm-none-eabi` 13.2 was used (Ubuntu 24.04's). RGBtoHDMI needs binutils 2.39 or later, so Ubuntu 22.04's
+  is too old.
+- Tether's `go.mod` asks for Go 1.25.1. An older `go` fetches it by itself (`GOTOOLCHAIN=auto`, the default).
+
+**The coco-shelf** ([strickyak/coco-shelf](https://github.com/strickyak/coco-shelf)) supplies the Pico SDK 2.3.0,
+picotool, lwtools 4.25 and ToolShed (`os9`, `decb`). Its `prepare-ubuntu-24-04.sh` lists the packages it needs.
+Only these parts of it are needed:
+
+```
+git clone https://github.com/strickyak/coco-shelf.git
+cd coco-shelf
+make ANON=1 MIRROR=1 lwtools.done toolshed.done pico-sdk.got picotool.done
+export SHELF=$PWD
+export PATH=$SHELF/bin:$PATH
+```
+
+The v1.0 builds used an existing shelf (`main` at 526629a); this partial shelf build wasn't re-run for v1.0.
+See the shelf's README if a step there fails.
+
+## 3. The Centipede firmware
+
+```
+make -C $CD/tfr9/v5 SHELF=$SHELF centipede32z
+```
+
+Output: `tfr9/v5/build/centipede32z.uf2`. (`make tfr911h` builds another board's firmware; it isn't needed.)
+
+## 4. Tether for Windows
+
+```
+cd $CD/tfr9/v5/host
+GOWORK=off CGO_ENABLED=0 GOOS=windows GOARCH=amd64 \
+  go build -a -ldflags '-extldflags "-static"' -o ../build/tether.win-amd64.exe ./cmd/tether
+```
+
+`GOWORK=off` matters: the shelf writes a `go.work` that would otherwise take over. `make -C $CD/tfr9/v5 tethers`
+builds Tether for every platform.
+
+## 5. The NitrOS-9 disks
+
+```
+export NITROS9DIR=$CD/nitros9
+```
+
+**Level 1** (menu item 1), from the fork's Dragon 64 recipes:
+
+```
+make -C $NITROS9DIR/recipes/d64/w80
+make -C $NITROS9DIR/recipes/d64/vdg
+```
+
+Outputs: `nitros9/recipes/d64/w80/l1_d64_w80.dsk` and `nitros9/recipes/d64/vdg/l1_d64_vdg.dsk`.
+
+**Level 2** (items 2 and C), the CoCo 3 port with the Dragon keyboard and the go commands:
+
+```
+cd $CD/tfr9/v5
+for c in vdg w64 w80; do
+  MACHINE=dragon64 CONSOLE=$c BOOTDEV=emudsk sh scripts/make-coco3-go-dsk.sh   # item 2
+  MACHINE=dragon64 CONSOLE=$c BOOTDEV=floppy sh scripts/make-coco3-go-dsk.sh   # item C (DOS)
+done
+```
+
+Outputs: `tfr9/v5/build/dragon64-go-{vdg,w64,w80}.dsk` and `dragon64-go-{vdg,w64,w80}-dos.dsk`.
+
+## 6. The menu's `dragon` folder
+
+`make-dragon-menu.sh` puts the menu, our disks and the files you supply into one folder. Its inputs are
+environment variables (its header describes each); the defaults are paths on the machine it was written on,
+so set them all:
+
+```
+cd $CD/tfr9/v5
+mkdir -p build/win-run/pc-beta          # beta_bt.rom, betachar.rom and f0 go here
+N9L1_W80=$NITROS9DIR/recipes/d64/w80/l1_d64_w80.dsk \
+N9L1_VDG=$NITROS9DIR/recipes/d64/vdg/l1_d64_vdg.dsk \
+C3GO=$CD/tfr9/v5/build \
+W80TEST=$CD/RGBtoHDMI/src/cocovga_tools/dragon/W80TEST.VDK \
+DDOS_ROM=<dragondos 1.1c rom> DPLUS_DSK=<os-9 v1.2 dragonplus disk> EDITPLUS=<editplus vdk> \
+DOSPLUS=<DP50PSR-DW4.ROM> SDCX=<sdcx.vdk> SDCDOS=<sdc-dos 1.75 rom> COCOSDCX=<sdcx.dsk> \
+bash scripts/make-dragon-menu.sh
+```
+
+Output: `tfr9/v5/build/win-run/dragon`. The script stops if any input is missing. The third-party files are
+listed in the README, "Files you supply". FLEX (`FLEX20.VDK`) isn't copied by the script: put it in
+`dragon/dplus/` yourself. The release's `dragon` folder is this folder with the third-party files left out.
+
+## 7. The RGBtoHDMI kernel
+
+```
+cd $CD/RGBtoHDMI/src/scripts
+cmake -G "Unix Makefiles" -DCMAKE_TOOLCHAIN_FILE=../toolchain-arm-none-eabi-rpi.cmake ../
+make -j4
+```
+
+Output: `RGBtoHDMI/src/scripts/kernelrpi.img`, for the Pi Zero, Zero 2 W and Pi 1-3 with GPU capture, the
+only setup W80 has been used on. The other toolchain files (`-rpi4`, `-rpiA`, `-rpiA4`) build the other kernels;
+W80 hasn't been tried with them. Run `./clobber.sh` between them.
+
+## 8. Installing
+
+1. **The Centipede:** hold BOOTSEL and copy `centipede32z.uf2` to the RP2350 drive (or, with Tether running,
+   `tether -just-reflash`).
+2. **The menu:** on Windows, with the `dragon` folder at `C:\tfr9-run\dragon`:
+   ```
+   tether.win-amd64.exe -centipede -wire=COM5 -pc C:\tfr9-run\dragon -bootmode=9071
+   ```
+   This copies the folder into the Centipede's flash and makes the menu the power-on screen. Use your COM port.
+   Restart afterwards (one known issue: the menu shown straight after the install can run out of memory).
+   `-bootmode=9070` shows the menu from the PC without installing.
+3. **RGBtoHDMI:** start from an upstream RGBtoHDMI release (Beta 66 or later) on the SD card. Replace
+   `kernelrpi.img`, and copy `src/scripts/Palettes/MC6847_LC.bin` to `/Palettes/` and
+   `src/scripts/Profiles/6-12_BIT_YUV_Analog/MC6847/` to the same place under `/Profiles/`. In the OSD pick the
+   `6-12_BIT_YUV_Analog` → `MC6847` → `MC6847_Lumacode` profile; W80 is on whenever CoCoVGA is
+   (`RGBtoHDMI/W80.md`).
+
+## Optional checks
+
+- Host tests: `make -C $CD/tfr9/v5/tests/host`.
+- W80 decoder tests on the PC: `make -C $CD/RGBtoHDMI/src/cocovga_tools test`.
+- The XRoar end-to-end checks (`RGBtoHDMI/src/cocovga_tools/xroar/verify.sh`) need a patched XRoar and your
+  own Dragon ROMs; see that folder's README.
+
+## What was checked
+
+- **Built from a fresh `git clone --recursive`** of this repository (Ubuntu 24.04 under WSL), with the tools of
+  step 2 already installed (a coco-shelf at `main` 526629a): steps 3 to 7 all built, and step 6 made the menu
+  folder. The firmware has the same memory layout (52,804 bytes of heap at power-on) as the build that was tested
+  on a Dragon 64, `aa656b89…`, which came from the same sources in another folder.
+- **Not re-run for v1.0:** installing the tools on a new machine (step 2).
+- **The release's binaries** were built this way too, with build-machine paths left out of them:
+  ```
+  CFLAGS="-ffile-prefix-map=$HOME/=" CXXFLAGS="-ffile-prefix-map=$HOME/=" make -C $CD/tfr9/v5 SHELF=$SHELF centipede32z
+  go build -trimpath ...      # Tether, otherwise as in step 4
+  ```
+  So they differ byte for byte from a plain build, in those strings only.
