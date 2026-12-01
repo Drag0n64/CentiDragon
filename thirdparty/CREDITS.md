@@ -4,7 +4,7 @@ The machines in the CentiDragon menu need ROMs and disks that this project didn'
 `thirdparty/dragon/`, in the same layout as the menu's `dragon` folder, so they copy straight into it. The release's
 `centidragon-dragon-folder.zip` already has them.
 
-These files are public domain software, as made available by two archives. Thank you to both:
+These files are publicly available from two archives. Thank you to both:
 
 - **[The Dragon Archive](https://archive.worldofdragon.org)**, for the Dragon files;
 - **[The Color Computer Archive](https://colorcomputerarchive.com)**, for the CoCo files.

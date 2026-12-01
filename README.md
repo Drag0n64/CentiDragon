@@ -71,7 +71,7 @@ disk that has been written to, so keep copies of your own work.
 
 The machines need ROMs and disks that this project didn't write: DragonDOS, DOSPlus with the SDC extender, SDC-DOS,
 SDC Explorer, Compusense OS-9 V1.2, EditPlus and FLEX for the Dragon Plus, and the Dragon Beta's ROMs and OS-9
-Level II disk. They are public domain software, from **[The Dragon Archive](https://archive.worldofdragon.org)**
+Level II disk. They are publicly available from **[The Dragon Archive](https://archive.worldofdragon.org)**
 and **[The Color Computer Archive](https://colorcomputerarchive.com)**: thank you to both. They are in the release's
 menu folder, and in [`thirdparty/dragon/`](thirdparty/dragon) in the menu's layout.
 [`thirdparty/CREDITS.md`](thirdparty/CREDITS.md) says what each one is, where it came from, and its checksum.
