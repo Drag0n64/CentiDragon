@@ -41,8 +41,7 @@ settable real-time clock.
 - A **Centipede 32Z** cartridge (RP2350) in the cartridge port.
 - For 80 columns on HDMI: an **RGBtoHDMI** on the Dragon's video, running the W80 build from this release.
 - A Windows PC with USB, once, to install (Tether). Later it's optional: files can also come from the PC.
-- **Your own ROMs and disks** for the machines that need them (see "Files you supply" below). They are not part
-  of this project.
+- Nothing else: the ROMs and disks the machines need are included (see "Third-party files" below).
 
 ## Quick start (no building)
 
@@ -50,8 +49,8 @@ From the [v1.0 release](https://github.com/Drag0n64/CentiDragon/releases/tag/v1.
 
 1. **The Centipede:** hold its BOOTSEL button, plug it into the PC, and copy `centipede32z.uf2` to the RP2350
    drive that appears.
-2. **The menu's files:** unzip `centidragon-dragon-folder.zip` to a folder on the PC, say `C:\tfr9-run\dragon`,
-   and add your own files to it (below).
+2. **The menu's files:** unzip `centidragon-dragon-folder.zip` to a folder on the PC, say `C:\tfr9-run\dragon`.
+   It has everything the seven machines need.
 3. **Install:** with the Centipede in the Dragon and its USB cable to the PC, run
    ```
    tether.win-amd64.exe -centipede -wire=COM5 -pc C:\tfr9-run\dragon -bootmode=9071
@@ -68,23 +67,14 @@ digit picks a disk, and ENTER or B boots. On NitrOS-9 Level 1 and the Dragon Plu
 Become CoCo 3, `DOS`. To install a newer version, run mode 9071 again: it also puts back the original of any
 disk that has been written to, so keep copies of your own work.
 
-## Files you supply
+## Third-party files
 
-The release has no ROMs or commercial software: only this project's files and NitrOS-9 disks built from source.
-Add these to the `dragon` folder for the machines that need them. Machines **2** and **C** (without its CoCo
-SDC) need nothing more: the CoCo 3 BASIC and Disk BASIC 1.1 ROMs come with the Centipede's own firmware.
-
-| Put it in `dragon/` as | What it is | For |
-|---|---|---|
-| `dos/ddos.rom`, `n9l1/ddos.rom`, `dplus/ddos.rom`, `sdc/BANK1.ROM` | the DragonDOS 1.1C ROM (8K) | E, 1, P, D |
-| `sdc/BANK0.ROM` | DOSPlus 5.0 with Pere Serrat's DW4 & SDC extender 0.25.15 (`DP50PSR-DW4.ROM` from `DW42-2515FULL.ZIP`, 15K) | D |
-| `sdcard/SDCX.VDK` | Coco SDC Explorer 1.35 by Guillaume Major, Dragon build (`sdcx.vdk`) | D (optional) |
-| `dplus/os9v12.dsk` | Compusense OS-9 V1.2 for the Dragon Plus, system disk (a copy whose `drvr51` passes its CRC) | P |
-| `dplus/EDITPLUS.VDK`, `dplus/FLEX20.VDK` | Compusense EditPlus and FLEX 2.0 | P (optional) |
-| `beta/beta_bt.rom`, `betachar.rom` | the Dragon Beta's boot ROM (16K) and character ROM (MAME's `dgnbeta` set) | B |
-| `beta/f0` | a Dragon Beta OS-9 Level II system disk | B |
-| `coco3/sdc/BANK0.ROM` | SDC-DOS 1.75 (16K, from the CoCo SDC's `SETUP.DSK`) | C with S |
-| `coco3/sdcard/SDCX.DSK` | Coco SDC Explorer 1.35, CoCo build (`sdcx.dsk`) | C with S (optional) |
+The machines need ROMs and disks that this project didn't write: DragonDOS, DOSPlus with the SDC extender, SDC-DOS,
+SDC Explorer, Compusense OS-9 V1.2, EditPlus and FLEX for the Dragon Plus, and the Dragon Beta's ROMs and OS-9
+Level II disk. They are public domain software, from **[The Dragon Archive](https://archive.worldofdragon.org)**
+and **[The Color Computer Archive](https://colorcomputerarchive.com)**: thank you to both. They are in the release's
+menu folder, and in [`thirdparty/dragon/`](thirdparty/dragon) in the menu's layout.
+[`thirdparty/CREDITS.md`](thirdparty/CREDITS.md) says what each one is, where it came from, and its checksum.
 
 Put your own DragonDOS disks in `dos/`, and your SD card's disk images in `sdcard/` (D) or `coco3/sdcard/` (C).
 
@@ -122,6 +112,6 @@ v1.0 is a snapshot of work in progress.
 ## Credits and licences
 
 CentiDragon builds on the projects above, and keeps each one's licence in its fork: the Centipede (tfr9) by
-strickyak, NitrOS-9 by the NitrOS-9 Project, and RGBtoHDMI by hoglet67. The test benches use XRoar. This
-repository's own pages are documentation only. Two W80 font tables in the RGBtoHDMI fork (`src/w80_beta.c`,
+strickyak, NitrOS-9 by the NitrOS-9 Project, and RGBtoHDMI by hoglet67. The test benches use XRoar. The
+ROMs and disks in `thirdparty/` come from The Dragon Archive and The Color Computer Archive (`thirdparty/CREDITS.md`). Two W80 font tables in the RGBtoHDMI fork (`src/w80_beta.c`,
 `src/w80_font.c`) are taken from the Dragon Beta's and the Dragon Plus's character ROMs.

@@ -99,25 +99,27 @@ Outputs: `tfr9/v5/build/dragon64-go-{vdg,w64,w80}.dsk` and `dragon64-go-{vdg,w64
 
 ## 6. The menu's `dragon` folder
 
-`make-dragon-menu.sh` puts the menu, our disks and the files you supply into one folder. Its inputs are
-environment variables (its header describes each); the defaults are paths on the machine it was written on,
-so set them all:
+`make-dragon-menu.sh` puts the menu, the NitrOS-9 disks and the third-party files (`thirdparty/dragon/`) into
+one folder. Its inputs are environment variables (its header describes each); the defaults are paths on the machine
+it was written on, so set them all:
 
 ```
 cd $CD/tfr9/v5
-mkdir -p build/win-run/pc-beta          # beta_bt.rom, betachar.rom and f0 go here
+T=$CD/thirdparty/dragon
+mkdir -p build/win-run/pc-beta
+cp $T/beta/beta_bt.rom $T/beta/f0 $T/betachar.rom build/win-run/pc-beta/
 N9L1_W80=$NITROS9DIR/recipes/d64/w80/l1_d64_w80.dsk \
 N9L1_VDG=$NITROS9DIR/recipes/d64/vdg/l1_d64_vdg.dsk \
 C3GO=$CD/tfr9/v5/build \
 W80TEST=$CD/RGBtoHDMI/src/cocovga_tools/dragon/W80TEST.VDK \
-DDOS_ROM=<dragondos 1.1c rom> DPLUS_DSK=<os-9 v1.2 dragonplus disk> EDITPLUS=<editplus vdk> \
-DOSPLUS=<DP50PSR-DW4.ROM> SDCX=<sdcx.vdk> SDCDOS=<sdc-dos 1.75 rom> COCOSDCX=<sdcx.dsk> \
+DDOS_ROM=$T/dos/ddos.rom DPLUS_DSK=$T/dplus/os9v12.dsk EDITPLUS=$T/dplus/EDITPLUS.VDK \
+DOSPLUS=$T/sdc/BANK0.ROM SDCX=$T/sdcard/SDCX.VDK SDCDOS=$T/coco3/sdc/BANK0.ROM COCOSDCX=$T/coco3/sdcard/SDCX.DSK \
 bash scripts/make-dragon-menu.sh
+cp $T/dplus/FLEX20.VDK build/win-run/dragon/dplus/
 ```
 
-Output: `tfr9/v5/build/win-run/dragon`. The script stops if any input is missing. The third-party files are
-listed in the README, "Files you supply". FLEX (`FLEX20.VDK`) isn't copied by the script: put it in
-`dragon/dplus/` yourself. The release's `dragon` folder is this folder with the third-party files left out.
+Output: `tfr9/v5/build/win-run/dragon`, the same as the release's menu folder. The script stops if any input is
+missing. FLEX isn't one of its inputs, hence the last line.
 
 ## 7. The RGBtoHDMI kernel
 
@@ -158,8 +160,8 @@ W80 hasn't been tried with them. Run `./clobber.sh` between them.
 ## What was checked
 
 - **Built from a fresh `git clone --recursive`** of this repository (Ubuntu 24.04 under WSL), with the tools of
-  step 2 already installed (a coco-shelf at `main` 526629a): steps 3 to 7 all built, and step 6 made the menu
-  folder. The firmware has the same memory layout (52,804 bytes of heap at power-on) as the build that was tested
+  step 2 already installed (a coco-shelf at `main` 526629a): steps 3 to 7 all built, and step 6, run as written,
+  made the release's menu folder. The firmware has the same memory layout (52,804 bytes of heap at power-on) as the build that was tested
   on a Dragon 64, `aa656b89…`, which came from the same sources in another folder.
 - **Not re-run for v1.0:** installing the tools on a new machine (step 2).
 - **The release's binaries** were built this way too, with build-machine paths left out of them:
