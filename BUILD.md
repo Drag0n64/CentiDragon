@@ -1,4 +1,4 @@
-# Building CentiDragon v1.0
+# Building CentiDragon v1.1
 
 Everything builds on Linux. The steps below were run on Ubuntu 24.04 (x86-64) from a fresh
 `git clone --recursive` of this repository; see "What was checked" at the end.
@@ -21,7 +21,8 @@ cd CentiDragon
 export CD=$PWD
 ```
 
-The three submodules are at the commits tagged `centidragon-v1.0` in each fork.
+tfr9 and nitros9 are at the commits tagged `centidragon-v1.1` in their forks; RGBtoHDMI is at `centidragon-v1.0`,
+unchanged since.
 
 ## 2. Tools
 
@@ -59,6 +60,10 @@ make -C $CD/tfr9/v5 SHELF=$SHELF centipede32z
 
 Output: `tfr9/v5/build/centipede32z.uf2`. (`make tfr911h` builds another board's firmware; it isn't needed.)
 
+`make -C $CD/tfr9/v5 SHELF=$SHELF centipede32z-ddiag` builds the separate DragonDiag firmware,
+`build/centipede32z-ddiag.uf2`: the Centipede as Phill Harvey-Smith's DragonDiag test card, with no boot menu
+(`tfr9/v5/firmware/lib/ddiag/README.md`). It needs the card's diag ROM, which isn't in this repository.
+
 ## 4. Tether for Windows
 
 ```
@@ -83,25 +88,38 @@ make -C $NITROS9DIR/recipes/d64/w80
 make -C $NITROS9DIR/recipes/d64/vdg
 ```
 
-Outputs: `nitros9/recipes/d64/w80/l1_d64_w80.dsk` and `nitros9/recipes/d64/vdg/l1_d64_vdg.dsk`.
+Outputs: `nitros9/recipes/d64/w80/l1_d64_w80.dsk` and `nitros9/recipes/d64/vdg/l1_d64_vdg.dsk`. Then BASIC09,
+RunB, GFX and INKEY into their `CMDS` (`tfr9/v5/os/basic09/README`):
+
+```
+cd $CD/tfr9/v5
+export B09DIR=$CD/thirdparty/basic09
+for d in w80 vdg; do sh scripts/add-basic09.sh $NITROS9DIR/recipes/d64/$d/l1_d64_$d.dsk 1; done
+```
 
 **Level 2** (items 2 and C), the CoCo 3 port with the Dragon keyboard and the go commands:
 
 ```
 cd $CD/tfr9/v5
+export B09DIR=$CD/thirdparty/basic09
 for c in vdg w64 w80; do
   MACHINE=dragon64 CONSOLE=$c BOOTDEV=emudsk sh scripts/make-coco3-go-dsk.sh   # item 2
   MACHINE=dragon64 CONSOLE=$c BOOTDEV=floppy sh scripts/make-coco3-go-dsk.sh   # item C (DOS)
 done
 ```
 
-Outputs: `tfr9/v5/build/dragon64-go-{vdg,w64,w80}.dsk` and `dragon64-go-{vdg,w64,w80}-dos.dsk`.
+Outputs: `tfr9/v5/build/dragon64-go-{vdg,w64,w80}.dsk` and `dragon64-go-{vdg,w64,w80}-dos.dsk`, with BASIC09 and
+RunB in `CMDS` (the script runs `add-basic09.sh`, which needs `B09DIR=$CD/thirdparty/basic09`, as above).
 
 ## 6. The menu's `dragon` folder
 
 `make-dragon-menu.sh` puts the menu, the NitrOS-9 disks and the third-party files (`thirdparty/dragon/`) into
 one folder. Its inputs are environment variables (its header describes each); the defaults are paths on the machine
-it was written on, so set them all:
+it was written on, so set them all.
+
+Two of v1.1's inputs aren't built here yet: the OS-9 app disk (`APPS`, a folder with `OS9APPS.VDK` and
+`OS9APPS.DSK`) and P's 720K system disk (`PDISK`, `OS9V12.VDK`). Take them from the v1.1 release's menu folder
+(`dplus/OS9APPS.VDK`, `coco3/OS9APPS.DSK`, `dplus/OS9V12.VDK`):
 
 ```
 cd $CD/tfr9/v5
@@ -113,7 +131,8 @@ N9L1_VDG=$NITROS9DIR/recipes/d64/vdg/l1_d64_vdg.dsk \
 C3GO=$CD/tfr9/v5/build \
 W80TEST=$CD/RGBtoHDMI/src/cocovga_tools/dragon/W80TEST.VDK \
 DDOS_ROM=$T/dos/ddos.rom DPLUS_DSK=$T/dplus/os9v12.dsk EDITPLUS=$T/dplus/EDITPLUS.VDK \
-DOSPLUS=$T/sdc/BANK0.ROM SDCX=$T/sdcard/SDCX.VDK SDCDOS=$T/coco3/sdc/BANK0.ROM COCOSDCX=$T/coco3/sdcard/SDCX.DSK \
+DOSPLUS=$T/dosplus/sdc/BANK0.ROM SDCX=$T/dosplus/sdcard/SDCX.VDK SDCDOS=$T/coco3/sdc/BANK0.ROM COCOSDCX=$T/coco3/sdcard/SDCX.DSK \
+BETA_BIG=$T/beta/big80x2 APPS=<folder with OS9APPS.VDK and OS9APPS.DSK> PDISK=<OS9V12.VDK> \
 bash scripts/make-dragon-menu.sh
 cp $T/dplus/FLEX20.VDK build/win-run/dragon/dplus/
 ```
@@ -159,6 +178,10 @@ W80 hasn't been tried with them. Run `./clobber.sh` between them.
 
 ## What was checked
 
+- **v1.1:** the firmware was built from the `centidragon-v1.1` sources and has the same sources and the same memory
+  layout (every RAM symbol at the same address) as the build tested on the Dragon, `213e11f4…`. The menu's Tcl
+  files, compacted by step 6, are the same file for file as the menu that runs on the Dragon. The v1.1 sources
+  haven't been built from a fresh clone yet. The notes below are v1.0's.
 - **Built from a fresh `git clone --recursive`** of this repository (Ubuntu 24.04 under WSL), with the tools of
   step 2 already installed (a coco-shelf at `main` 526629a): steps 3 to 7 all built, and step 6, run as written,
   made the release's menu folder. The firmware has the same memory layout (52,804 bytes of heap at power-on) as the build that was tested

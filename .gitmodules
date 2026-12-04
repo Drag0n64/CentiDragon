@@ -1,11 +1,11 @@
 [submodule "tfr9"]
 	path = tfr9
 	url = https://github.com/Drag0n64/tfr9.git
-	branch = centidragon-v1.0
+	branch = centidragon-v1.1
 [submodule "nitros9"]
 	path = nitros9
 	url = https://github.com/Drag0n64/nitros9.git
-	branch = centidragon-v1.0
+	branch = centidragon-v1.1
 [submodule "RGBtoHDMI"]
 	path = RGBtoHDMI
 	url = https://github.com/Drag0n64/RGBtoHDMI.git
