@@ -28,7 +28,7 @@ Dragon Centipede 32Z Boot Menu    v1.1
 | D | DOSPlus with a CoCo SDC | Dragon BASIC with DOSPlus 5.0 and an emulated CoCo SDC (`SDIR`, `SDRIVE`, SDC Explorer) | TV |
 | E | DragonDOS | Dragon BASIC with DragonDOS and four emulated drives | TV |
 | 1 | NitrOS-9 Level 1 | NitrOS-9 on the Dragon 64 with an emulated DragonDOS controller | TV; `go32`, `go51`, `go64`, `go80`, `go80c`; 80x24 on HDMI |
-| 2 | NitrOS-9 Level 2 | NitrOS-9 Level 2 on an emulated 256K CoCo 3 (GIME, MMU) | 80x24 window, VDG 32x16 or W64; 80 columns on HDMI |
+| 2 | NitrOS-9 Level 2 | NitrOS-9 Level 2 on an emulated 256K CoCo 3 (GIME, MMU); DeskMate with VDG | 80x24 window, VDG 32x16 or W64; 80 columns on HDMI |
 | P | Dragon Plus | Compusense OS-9 V1.2 (a 720K system disk) and FLEX 2.0 on an emulated Dragon Plus board | 80x24 on HDMI |
 | B | Dragon Beta | The Dragon Beta (Dragon 128) with OS-9 Level II, from an 80-track double-sided boot disk | 80x25 on HDMI, or a 32x16 window on the TV |
 | C | Become CoCo 3 | CoCo 3 BASIC, then NitrOS-9 from the floppy; optionally a CoCo SDC with SDC-DOS | TV; `WIDTH 80/40` and NitrOS-9 windows on HDMI |
@@ -54,6 +54,12 @@ settable real-time clock. The OS-9 machines (1, 2, P and C) have BASIC09 and an 
 - **Tether's Files page** (`http://localhost:8080/files` while Tether runs and the Dragon shows the menu): the PC
   folder and the Centipede's flash side by side, to compare, copy and delete files.
 - **Item D's files** moved into `dosplus/` (`dosplus/sdc/`, `dosplus/sdcard/`), like C's.
+- **DeskMate in 2:** V (VDG) now boots into Tandy's DeskMate, from its disk in `/d1` (`n9l2/DESKMATE.DSK`); quit
+  it for the OS-9 shell. The VDG disk also has `/D0`, the same drive as `/DD`. W and E boot as before.
+- **CoCo Max II in D:** a Dragon conversion of Colorware's CoCo Max II, fixed to run under DOSPlus:
+  `dosplus/sdcard/cocomaxd.dsk` (`SDRIVE` it as drive 1 or 2, then `RUN"COCOMAX"`).
+- **D on a real Dragon:** disk sectors no longer come in with wrong bytes.
+- **C:** `WIDTH 80` and NitrOS-9's 80 columns are no longer switched off for want of memory.
 
 ## What you need
 
@@ -91,7 +97,8 @@ disk that has been written to, so keep copies of your own work.
 
 The machines need ROMs and disks that this project didn't write: DragonDOS, DOSPlus with the SDC extender, SDC-DOS,
 SDC Explorer, Compusense OS-9 V1.2, EditPlus and FLEX for the Dragon Plus, the Dragon Beta's ROMs and OS-9
-Level II disks (with Mike Miller's big-80x2 boot disk), and Dragon Data's BASIC09. They are publicly available from **[The Dragon Archive](https://archive.worldofdragon.org)**
+Level II disks (with Mike Miller's big-80x2 boot disk), Dragon Data's BASIC09, and Dragon conversions of Tandy's
+DeskMate and Colorware's CoCo Max II. Most are publicly available from **[The Dragon Archive](https://archive.worldofdragon.org)**
 and **[The Color Computer Archive](https://colorcomputerarchive.com)**: thank you to both. They are in the release's
 menu folder, and in [`thirdparty/dragon/`](thirdparty/dragon) in the menu's layout.
 [`thirdparty/CREDITS.md`](thirdparty/CREDITS.md) says what each one is, where it came from, and its checksum.
@@ -120,13 +127,16 @@ v1.1 is a snapshot of work in progress.
 - **Tried on a real Dragon 64:** the menu and its settings; D (DOSPlus with the SDC); E (DragonDOS); 2 (NitrOS-9
   Level 2, with the go commands and the clock); B (the Dragon Beta, with 80x25 on HDMI, and its big-80x2 disk);
   C with and without the CoCo SDC (SDC-DOS, mounting disks, SDC Explorer, SAVE and LOAD, `RUN @1`, `DOS` and
-  NitrOS-9, with W80 on); FLEX on the Dragon Plus.
+  NitrOS-9, with W80 on); FLEX on the Dragon Plus; DeskMate in 2 (V); CoCo Max in D from drive 2 (its main
+  screen).
 - **Tried on a real Dragon 32** (in 32K mode): the menu and the seven machines.
-- **Not yet tried on a real Dragon:** the clock on items 1 and C.
+- **Not yet tried on a real Dragon:** the clock on items 1 and C; C's 80 columns since its memory fix; drawing and
+  saving in CoCo Max.
 - **Known issues:**
   - The Dragon Plus (P) once stopped the Centipede after OS-9 V1.2's login prompt. The bench doesn't reproduce it;
     switch the Dragon off and on.
   - Straight after a mode 9071 install, the menu can run out of memory. Switch the Dragon off and on.
+  - Saving to a disk image in the Centipede's flash is slow (several seconds for a file).
   - BASIC09 on the Beta's big-80x2 disk prints an empty `DATE$` (its year-2000 patch runs on into the next routine).
     The BASIC09 on the other machines' disks has its own fix and is fine.
 - The test notes and the history of every build are in `tfr9/v5/doc/centidragon/` (`DRAGON-TEST.md`,

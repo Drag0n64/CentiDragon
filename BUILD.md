@@ -132,13 +132,18 @@ C3GO=$CD/tfr9/v5/build \
 W80TEST=$CD/RGBtoHDMI/src/cocovga_tools/dragon/W80TEST.VDK \
 DDOS_ROM=$T/dos/ddos.rom DPLUS_DSK=$T/dplus/os9v12.dsk EDITPLUS=$T/dplus/EDITPLUS.VDK \
 DOSPLUS=$T/dosplus/sdc/BANK0.ROM SDCX=$T/dosplus/sdcard/SDCX.VDK SDCDOS=$T/coco3/sdc/BANK0.ROM COCOSDCX=$T/coco3/sdcard/SDCX.DSK \
-BETA_BIG=$T/beta/big80x2 APPS=<folder with OS9APPS.VDK and OS9APPS.DSK> PDISK=<OS9V12.VDK> \
+BETA_BIG=$T/beta/big80x2 DESKMATE=$T/n9l2/DESKMATE.DSK COCOMAX=$T/dosplus/sdcard/cocomaxd.dsk \
+APPS=<folder with OS9APPS.VDK and OS9APPS.DSK> PDISK=<OS9V12.VDK> \
 bash scripts/make-dragon-menu.sh
 cp $T/dplus/FLEX20.VDK build/win-run/dragon/dplus/
 ```
 
 Output: `tfr9/v5/build/win-run/dragon`, the same as the release's menu folder. The script stops if any input is
 missing. FLEX isn't one of its inputs, hence the last line.
+
+`DESKMATE.DSK` and `cocomaxd.dsk` in `thirdparty/` are already fixed. The fixes are made from the disks as they
+came by the tfr9 fork's `v5/os/deskmate/cfgd1.py` and `v5/os/cocomax/mkfix.py` (their READMEs; `CREDITS.md`
+has both disks' checksums before and after).
 
 ## 7. The RGBtoHDMI kernel
 

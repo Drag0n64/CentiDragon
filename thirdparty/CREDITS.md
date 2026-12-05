@@ -30,6 +30,8 @@ If you hold the rights to any of them and want it removed, please open an issue.
 | `beta/big80x2` | Dragon Beta OS-9 Level II boot disk "big-80x2": 80 tracks on both sides, year-2000 dates, `/DD`, `/null`, `SS.ScSiz`. Its `big-80x2.dmk` converted to the raw sectors the Centipede reads, with the 1984 disk's `greeting` put back. B's Disk 0 by default | B | Mike Miller (bluearcus) |
 | `coco3/sdc/BANK0.ROM` | SDC-DOS 1.75 for the CoCo SDC, 16K | C with S | The Color Computer Archive |
 | `coco3/sdcard/SDCX.DSK` | Coco SDC Explorer 1.35 by Guillaume Major, CoCo build | C with S | The Color Computer Archive |
+| `n9l2/DESKMATE.DSK` | Tandy's DeskMate on a Dragon NitrOS-9 Level 2 disk (`Deskmate_L2_Dragon_FINAL.dsk`, SHA-256 below), with its CONFIG.RES folders set for `/D1` (the tfr9 fork's `v5/os/deskmate/cfgd1.py`) | 2 (V) | The Color Computer Archive |
+| `dosplus/sdcard/cocomaxd.dsk` | Colorware's CoCo Max II, a Dragon conversion (`cocomax.dsk`), fixed to run under DOSPlus (the tfr9 fork's `v5/os/cocomax`: a DOSPlus file layer and other fixes) | D | The Color Computer Archive |
 
 ## BASIC09 (`basic09/`)
 
@@ -70,4 +72,13 @@ a4729fea3d99d6e129a4e46529164381b1935318b6a95e19bc62eaf67be29694  beta/beta_bt.r
 7d4ab3d9df3ed1b1d9d522984c108de7d76455da38064ba176a1ab337f142ce4  beta/big80x2
 f7396401eef662fe77e48229d06b53d6f7532e7996171c8173fe9fa06137a67f  coco3/sdc/BANK0.ROM
 62cc173313e4abb8b7d0c285fc7851ba051bd00cdd1e50d0e8aa7f83334509e1  coco3/sdcard/SDCX.DSK
+b06e949fb85900d58c95a7ad489aa780306c623c3db8e14f2fd29a5bd41b8586  n9l2/DESKMATE.DSK
+110e692f5430aa6cefc1a0fc7af7874aac38f8b6301e49723ddea30b6d16506d  dosplus/sdcard/cocomaxd.dsk
+```
+
+The two disks above as they came, before the fixes:
+
+```
+6698705d6babfbcf34dd5ce4d67cb44919ad89dafd1a5099a2e2f413c2cdf12d  Deskmate_L2_Dragon_FINAL.dsk
+405f56526a955f37f6baa554b83a9d288aaa697fb71553a3bc72a9c1144973b7  cocomax.dsk
 ```
